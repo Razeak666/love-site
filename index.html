@@ -4,12 +4,35 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#080d20">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>
+(function () {
+  const tg = window.Telegram && window.Telegram.WebApp;
+  if (!tg) return;
+  try { tg.ready(); tg.expand(); } catch (e) {}
+  // На поддерживаемых версиях Telegram пробуем включить настоящий fullscreen.
+  // Если Telegram требует жест пользователя, повторяем после первого касания.
+  const requestFull = () => {
+    try {
+      if (typeof tg.requestFullscreen === 'function' && !tg.isFullscreen) {
+        const result = tg.requestFullscreen();
+        if (result && typeof result.catch === 'function') result.catch(() => {});
+      } else { tg.expand(); }
+    } catch (e) { try { tg.expand(); } catch (_) {} }
+  };
+  requestFull();
+  window.addEventListener('pointerdown', requestFull, { once: true, passive: true });
+  tg.onEvent('viewportChanged', () => {
+    if (!tg.isExpanded) { try { tg.expand(); } catch (e) {} }
+  });
+})();
+</script>
 <title>Только для тебя ❤️</title>
 <style>
 :root{--pink:#ff9bc8;--blue:#a9c9ff;--ink:#090e22}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;min-height:100vh;color:#f8efff;background:radial-gradient(ellipse at 50% 0%,#25244d 0,#101832 43%,#080d20 82%);font-family:Georgia,"Times New Roman",serif;overflow-x:hidden}
+html{scroll-behavior:smooth;min-height:100%;height:100%}
+body{margin:0;min-height:100vh;min-height:100dvh;color:#f8efff;background:radial-gradient(ellipse at 50% 0%,#25244d 0,#101832 43%,#080d20 82%);font-family:Georgia,"Times New Roman",serif;overflow-x:hidden}
 #sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
 #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
 main{position:relative;z-index:1}
@@ -119,13 +142,12 @@ footer{text-align:center;font:11px Arial,sans-serif;color:#737d9f;padding:0 20px
 
 <section class="gallery-section" id="gallerySection">
  <div class="kicker" style="text-align:center">наши воспоминания</div>
- <h2>Моменты, которые греют</h2>
+ <h2>Мои самые любимые фотографии</h2>
  <div class="gallery">
   <div class="frame"><img src="assets/photo1.jpg" alt="Наше фото"><div class="placeholder">Добавь сюда<br>ваше фото №1</div></div>
   <div class="frame"><img src="assets/photo2.jpg" alt="Наше фото"><div class="placeholder">Добавь сюда<br>ваше фото №2</div></div>
   <div class="frame"><img src="assets/photo3.jpg" alt="Наше фото"><div class="placeholder">Добавь сюда<br>ваше фото №3</div></div>
  </div>
- <div class="gallery-note">Фотографии можно заменить своими — инструкция в README.</div>
  <div style="text-align:center;margin-top:28px"><p>А теперь хочу проверить, насколько хорошо ты меня знаешь. ❤️</p><button id="startQuiz">Ответить на 5 вопросов ❤️</button></div>
 </section>
 
@@ -233,7 +255,7 @@ document.getElementById('continueBtn').addEventListener('click',()=>{
   gallerySection.scrollIntoView({behavior:'smooth',block:'start'});
 });
 const quizQuestions=[
- {q:'Что я почувствую при нашей первой встрече?',a:['А) Радость','Б) Влюблённость','В) Стеснение'],correct:1,good:'Я уже сейчас очень жду этого момента. ❤️',bad:'Подсказка: это чувство уже живёт в моём сердце. ❤️'},
+ {q:'Что я почувствую при нашей первой встрече?',a:['А) Радость','Б) Влюблённость','В) Стеснение'],correct:[0,1,2],good:'Все варианты правильные! Я буду и радоваться, и влюбляться ещё сильнее, и немного стесняться. ❤️',bad:'Все варианты правильные! ❤️'},
  {q:'О чём я мечтаю больше всего?',a:['А) Стать миллионером','Б) Играть в компьютер','В) Построить счастливое будущее с тобой'],correct:2,good:'И я хочу пройти этот путь именно с тобой. ❤️',bad:'Моя самая большая мечта связана с нами и нашим будущим. ❤️'},
  {q:'Что я хочу делать вместе с тобой?',a:['А) Проводить как можно больше времени','Б) Соревноваться в том, кто быстрее уснёт','В) Смотреть друг на друга молча'],correct:0,good:'Да! Даже самые обычные моменты рядом с тобой особенные. ❤️',bad:'Больше всего я хочу просто быть рядом и проводить время вместе. ❤️'},
  {q:'Что для меня важнее всего в наших отношениях?',a:['А) Дорогие подарки','Б) Твоя любовь и доверие','В) Количество совместных фотографий'],correct:1,good:'Именно любовь и доверие делают нас ближе. ❤️',bad:'Для меня важнее всего твоя любовь и доверие. ❤️'},
@@ -243,7 +265,7 @@ let quizIndex=0,quizScore=0,quizAnswered=false;
 const quizSection=document.getElementById('quizSection'),quizQuestion=document.getElementById('quizQuestion'),quizOptions=document.getElementById('quizOptions'),quizFeedback=document.getElementById('quizFeedback'),quizNext=document.getElementById('quizNext');
 document.getElementById('startQuiz').addEventListener('click',()=>{quizSection.classList.add('visible');quizSection.scrollIntoView({behavior:'smooth',block:'start'});renderQuestion()});
 function renderQuestion(){const item=quizQuestions[quizIndex];quizAnswered=false;document.getElementById('quizProgress').textContent=`Вопрос ${quizIndex+1} из ${quizQuestions.length}`;quizQuestion.textContent=item.q;quizFeedback.textContent='';quizNext.classList.remove('visible');quizNext.textContent=quizIndex===quizQuestions.length-1?'Узнать результат ❤️':'Следующий вопрос ❤️';quizOptions.innerHTML='';item.a.forEach((answer,i)=>{const b=document.createElement('button');b.className='quiz-option';b.textContent=answer;b.addEventListener('click',()=>chooseAnswer(i));quizOptions.appendChild(b)})}
-function chooseAnswer(i){if(quizAnswered)return;quizAnswered=true;const item=quizQuestions[quizIndex];const buttons=[...quizOptions.querySelectorAll('button')];buttons.forEach((b,n)=>{b.disabled=true;if(n===item.correct)b.classList.add('correct');else if(n===i)b.classList.add('wrong')});if(i===item.correct){quizScore++;quizFeedback.textContent='Правильно! '+item.good}else{quizFeedback.textContent='Не совсем. '+item.bad}quizNext.classList.add('visible')}
+function chooseAnswer(i){if(quizAnswered)return;quizAnswered=true;const item=quizQuestions[quizIndex];const correctAnswers=Array.isArray(item.correct)?item.correct:[item.correct];const isCorrect=correctAnswers.includes(i);const buttons=[...quizOptions.querySelectorAll('button')];buttons.forEach((b,n)=>{b.disabled=true;if(correctAnswers.includes(n))b.classList.add('correct');else if(n===i)b.classList.add('wrong')});if(isCorrect){quizScore++;quizFeedback.textContent='Правильно! '+item.good}else{quizFeedback.textContent='Не совсем. '+item.bad}quizNext.classList.add('visible')}
 quizNext.addEventListener('click',()=>{if(!quizAnswered)return;if(quizIndex<quizQuestions.length-1){quizIndex++;renderQuestion()}else{document.getElementById('quizPlay').style.display='none';document.getElementById('quizResult').classList.add('visible');document.getElementById('quizScore').textContent=`${quizScore} из ${quizQuestions.length} ❤️`}});
 const audio=document.getElementById('music'),mb=document.getElementById('musicBtn');
 let musicFadeTimer=null;

@@ -31,8 +31,8 @@
 <style>
 :root{--pink:#ff9bc8;--blue:#a9c9ff;--ink:#090e22}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;min-height:100%;height:100%}
-body{margin:0;min-height:100vh;min-height:100dvh;color:#f8efff;background:radial-gradient(ellipse at 50% 0%,#25244d 0,#101832 43%,#080d20 82%);font-family:Georgia,"Times New Roman",serif;overflow-x:hidden}
+html{scroll-behavior:smooth;min-height:100%;background:#080d20}
+body{margin:0;min-height:100vh;min-height:100dvh;color:#f8efff;background-color:#080d20;background-image:radial-gradient(ellipse at 50% 0%,#25244d 0,#101832 43%,#080d20 82%);background-repeat:no-repeat;background-position:center top;background-size:100% 100vh;background-attachment:fixed;font-family:Georgia,"Times New Roman",serif;overflow-x:hidden}
 #sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
 #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
 main{position:relative;z-index:1}
@@ -60,12 +60,18 @@ button.secondary{margin-top:13px;background:#ffffff10;color:#f9eafa;border:1px s
 @keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 .letter p{max-width:690px;margin:14px auto}
 .signature{color:#ffd6e8;font-size:20px}
-.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
-.frame{aspect-ratio:4/5;position:relative;border-radius:18px;overflow:hidden;border:1px solid #ffffff25;background:linear-gradient(145deg,#222b50,#492543);box-shadow:0 12px 32px #0003}
+.gallery{display:block;max-width:520px;margin:0 auto;overflow:hidden;position:relative;border-radius:20px;touch-action:pan-y;}
+.gallery-track{display:flex;width:100%;transform:translate3d(0,0,0);transition:transform .72s cubic-bezier(.22,.78,.22,1);will-change:transform;}
+.frame{flex:0 0 100%;width:100%;aspect-ratio:4/5;position:relative;border-radius:18px;overflow:hidden;border:1px solid #ffffff25;background:linear-gradient(145deg,#222b50,#492543);box-shadow:0 12px 32px #0003}
+.frame img{width:100%;height:100%;object-fit:cover;display:block}
 .frame img{width:100%;height:100%;object-fit:cover;display:block}
 .frame .placeholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:15px;color:#e7d8ed;font:13px Arial,sans-serif}
 .frame img:not([src=""])+.placeholder{display:none}
 .gallery-note{text-align:center;font:12px Arial,sans-serif;color:#969bb8;margin-top:13px}
+.gallery-indicators{display:flex;justify-content:center;align-items:center;gap:7px;margin:14px auto 0}
+.gallery-indicators button{width:28px;height:5px;min-height:0;padding:0;border:0;border-radius:8px;background:#ffffff35;box-shadow:none;transition:background .2s,width .2s}
+.gallery-indicators button.active{width:38px;background:linear-gradient(90deg,#ff9bc8,#a9a0ff)}
+.gallery-count{text-align:center;font:12px Arial,sans-serif;color:#b9b6d0;margin-top:8px}
 .quiz-section{display:none}.quiz-section.visible{display:block;animation:fadeUp .8s ease both}.quiz-card{max-width:680px;margin:0 auto;text-align:center}.quiz-progress{font:12px Arial,sans-serif;color:#a9c9ff;letter-spacing:1px;margin:0 0 12px}.quiz-question{font-size:clamp(21px,5vw,29px);line-height:1.35;color:#ffe2ef;margin:12px 0 22px}.quiz-options{display:grid;gap:11px}.quiz-option{width:100%;border:1px solid #ffffff30;background:#ffffff0c;color:#f8efff;box-shadow:none;border-radius:16px;text-align:left;padding:16px 18px;font:15px/1.45 Arial,sans-serif}.quiz-option:disabled{opacity:1;cursor:default}.quiz-option.correct{border-color:#8fe0b3;background:#3b9b7040;color:#e6ffef}.quiz-option.wrong{border-color:#ff9bc8;background:#a63d6940;color:#ffe8f1}.quiz-feedback{min-height:48px;color:#ffd9e9;line-height:1.6;margin:16px 0 8px}.quiz-next{display:none}.quiz-next.visible{display:inline-block}.quiz-result{display:none;text-align:center}.quiz-result.visible{display:block}.quiz-result .wish{font-size:clamp(34px,8vw,54px);color:#ffe0ee;margin:16px 0}
 .final{text-align:center;padding-bottom:95px}
 .final .wish{font-size:clamp(35px,8vw,65px);color:#ffe0ee;text-shadow:0 0 28px #ff8fc466;margin:20px 0}
@@ -85,10 +91,9 @@ footer{text-align:center;font:11px Arial,sans-serif;color:#737d9f;padding:0 20px
   .glass { padding: 25px 18px; border-radius: 22px; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 0 8px 28px #0003; }
   .letter p { margin: 12px auto; }
   .signature { font-size: 18px; }
-  .gallery { display: flex; gap: 12px; overflow-x: auto; overflow-y: hidden; padding: 2px 2px 12px; margin: 0 -2px; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
-  .gallery::-webkit-scrollbar { display: none; }
-  .frame { flex: 0 0 min(78vw, 330px); aspect-ratio: 4 / 5; scroll-snap-align: center; }
-  .frame:not(:first-child) { display: block; }
+  .gallery { max-width: min(100%, 420px); padding: 0; }
+  .gallery-track { transition-duration: .72s; }
+  .frame { flex: 0 0 100%; width: 100%; aspect-ratio: 4 / 5; }
   .gallery-note { line-height: 1.5; }
   .final { padding-bottom: 65px; }
   button { box-shadow: 0 4px 14px #c66eb033; transition: none; }
@@ -102,7 +107,7 @@ footer{text-align:center;font:11px Arial,sans-serif;color:#737d9f;padding:0 20px
   .hero { padding-top: max(22px, env(safe-area-inset-top)); }
   h1 { font-size: 42px; }
   .glass { padding: 22px 15px; }
-  .frame { flex-basis: 82vw; }
+  .frame { flex-basis: 100%; }
 }
 </style>
 </head>
@@ -143,11 +148,19 @@ footer{text-align:center;font:11px Arial,sans-serif;color:#737d9f;padding:0 20px
 <section class="gallery-section" id="gallerySection">
  <div class="kicker" style="text-align:center">наши воспоминания</div>
  <h2>Мои самые любимые фотографии</h2>
- <div class="gallery">
-  <div class="frame"><img src="assets/photo1.jpg" alt="Наше фото"><div class="placeholder">Добавь сюда<br>ваше фото №1</div></div>
-  <div class="frame"><img src="assets/photo2.jpg" alt="Наше фото"><div class="placeholder">Добавь сюда<br>ваше фото №2</div></div>
-  <div class="frame"><img src="assets/photo3.jpg" alt="Наше фото"><div class="placeholder">Добавь сюда<br>ваше фото №3</div></div>
+ <div class="gallery" id="photoGallery">
+  <div class="gallery-track" id="photoTrack">
+   <div class="frame"><img src="assets/photo1.jpg" alt="Наше фото"><div class="placeholder">Добавь сюда<br>ваше фото №1</div></div>
+   <div class="frame"><img src="assets/photo2.jpg" alt="Наше фото"><div class="placeholder">Добавь сюда<br>ваше фото №2</div></div>
+   <div class="frame"><img src="assets/photo3.jpg" alt="Наше фото"><div class="placeholder">Добавь сюда<br>ваше фото №3</div></div>
+  </div>
  </div>
+ <div class="gallery-indicators" id="photoIndicators" aria-label="Выбрать фотографию">
+  <button class="active" type="button" aria-label="Фотография 1" aria-current="true"></button>
+  <button type="button" aria-label="Фотография 2"></button>
+  <button type="button" aria-label="Фотография 3"></button>
+ </div>
+ <div class="gallery-count" id="photoCount">1 / 3</div>
  <div style="text-align:center;margin-top:28px"><p>А теперь хочу проверить, насколько хорошо ты меня знаешь. ❤️</p><button id="startQuiz">Ответить на 5 вопросов ❤️</button></div>
 </section>
 
@@ -244,11 +257,39 @@ resizeCanvases(); startAnimations();
 const letter=document.getElementById('letter'),open=document.getElementById('openLetter');
 const continueWrap=document.getElementById('continueWrap');
 const gallerySection=document.getElementById('gallerySection');
+const photoGallery=document.getElementById('photoGallery');
+const photoTrack=document.getElementById('photoTrack');
+const photoIndicatorButtons=[...document.querySelectorAll('#photoIndicators button')];
+const photoCount=document.getElementById('photoCount');
+let activePhoto=0;
+function setActivePhoto(index){
+  activePhoto=Math.max(0,Math.min(photoIndicatorButtons.length-1,index));
+  photoTrack.style.transform=`translate3d(-${activePhoto*100}%,0,0)`;
+  photoIndicatorButtons.forEach((button,i)=>{
+    button.classList.toggle('active',i===activePhoto);
+    if(i===activePhoto) button.setAttribute('aria-current','true'); else button.removeAttribute('aria-current');
+  });
+  photoCount.textContent=`${activePhoto+1} / ${photoIndicatorButtons.length}`;
+}
+photoIndicatorButtons.forEach((button,i)=>button.addEventListener('click',()=>setActivePhoto(i)));
+let swipeStartX=0,swipeStartY=0,swipePointerId=null;
+photoGallery.addEventListener('pointerdown',event=>{
+  if(event.pointerType==='mouse' && event.button!==0) return;
+  swipeStartX=event.clientX; swipeStartY=event.clientY; swipePointerId=event.pointerId;
+});
+photoGallery.addEventListener('pointerup',event=>{
+  if(swipePointerId!==event.pointerId) return;
+  const dx=event.clientX-swipeStartX,dy=event.clientY-swipeStartY;
+  swipePointerId=null;
+  if(Math.abs(dx)>42 && Math.abs(dx)>Math.abs(dy)*1.15){
+    setActivePhoto(activePhoto+(dx<0?1:-1));
+  }
+});
+photoGallery.addEventListener('pointercancel',()=>{swipePointerId=null;});
 open.addEventListener('click',()=>{
-  const isOpen=letter.classList.toggle('open');
-  open.textContent=isOpen?'Спрятать письмо':'Открыть моё письмо ❤️';
-  if(isOpen){continueWrap.classList.add('visible');}
-  else{continueWrap.classList.remove('visible');}
+  letter.classList.add('open');
+  open.hidden=true;
+  continueWrap.classList.add('visible');
 });
 document.getElementById('continueBtn').addEventListener('click',()=>{
   gallerySection.classList.add('visible');

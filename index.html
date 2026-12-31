@@ -46,6 +46,7 @@ p{font-size:17px;line-height:1.85;color:#d0cde0}
 .heart{font-size:32px;color:#ffb5d4;text-shadow:0 0 20px #ff6da8;animation:pulse 2s infinite}
 @keyframes pulse{50%{transform:scale(1.18);text-shadow:0 0 32px #ff6da8}}
 button{font: bold 14px Arial,sans-serif;border:0;border-radius:999px;padding:15px 23px;background:linear-gradient(120deg,#ff9bc8,#a9a0ff);color:#1a1230;cursor:pointer;box-shadow:0 8px 30px #c66eb044;transition:.25s}
+button, button:focus, button:active, button:focus-visible { outline: none; -webkit-tap-highlight-color: transparent; }
 button:hover{transform:translateY(-2px);filter:brightness(1.08)}
 button.secondary{margin-top:13px;background:#ffffff10;color:#f9eafa;border:1px solid #ffffff30;box-shadow:none}
 .note{font:12px Arial,sans-serif;color:#9fa5c2;margin-top:10px}
@@ -164,8 +165,8 @@ body.finale-transition main,body.finale-transition footer,body.finale-transition
 </section>
 
 <section class="gallery-section" id="gallerySection">
- <div class="kicker" style="text-align:center">Мои самые любимые</div>
- <h2>фотографии</h2>
+ <div class="kicker" style="text-align:center">мои любимые</div>
+ <h2>фоточки</h2>
  <div class="gallery" id="photoGallery">
   <div class="gallery-track" id="photoTrack">
    <div class="frame"><img src="assets/photo1.jpg" alt="Наше фото"><div class="placeholder">Добавь сюда<br>ваше фото №1</div></div>
@@ -336,26 +337,28 @@ function playFireworkBurst(){}
 let finaleStarted=false;
 function startFinaleSequence(){
  if(finaleStarted)return;finaleStarted=true;
- // Запускаем дорожку сразу после нажатия последнего ответа: первые 15 секунд — тишина,
- // поэтому салют начнётся синхронно с появлением фейерверков и не нарушит autoplay в Telegram.
- if(fireworksSound){fireworksSound.volume=0.34;fireworksSound.currentTime=0;fireworksSound.play().catch(()=>{});}
- const overlay=document.getElementById('finaleOverlay');
- const countdown=document.getElementById('finaleCountdown');
- overlay.classList.add('counting');
- let left=12;
- const paintCount=()=>{countdown.innerHTML=`<span class="count-label">ЗАГАДАЙ ЖЕЛАНИЕ</span><span class="count-number">${left}</span>`};
- paintCount();
- const tick=setInterval(()=>{
-  left--;
-  if(left>0){paintCount();}
-  else{
-   clearInterval(tick);
-   document.body.classList.add('finale-transition');
-   overlay.classList.remove('counting');
-   overlay.classList.add('active');
-   setTimeout(()=>{countdown.remove();launchFireworks();},2850);
-  }
- },1000);
+ // Небольшая пауза после результата, чтобы успеть прочитать поздравление.
+ setTimeout(()=>{
+  // Запускаем дорожку вместе с отсчётом, чтобы салют и звук совпали.
+  if(fireworksSound){fireworksSound.volume=0.34;fireworksSound.currentTime=0;fireworksSound.play().catch(()=>{});}
+  const overlay=document.getElementById('finaleOverlay');
+  const countdown=document.getElementById('finaleCountdown');
+  overlay.classList.add('counting');
+  let left=12;
+  const paintCount=()=>{countdown.innerHTML=`<span class="count-label">ЗАГАДАЙ ЖЕЛАНИЕ</span><span class="count-number">${left}</span>`};
+  paintCount();
+  const tick=setInterval(()=>{
+   left--;
+   if(left>0){paintCount();}
+   else{
+    clearInterval(tick);
+    document.body.classList.add('finale-transition');
+    overlay.classList.remove('counting');
+    overlay.classList.add('active');
+    setTimeout(()=>{countdown.remove();launchFireworks();},2850);
+   }
+  },1000);
+ },5000);
 }
 function launchFireworks(){
  const canvas=document.getElementById('fireworksCanvas'),ctx=canvas.getContext('2d');

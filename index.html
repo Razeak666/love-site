@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080d20">
+<title>Только для тебя ❤️</title>
+<style>
+:root{--pink:#ff9bc8;--blue:#a9c9ff;--ink:#090e22}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;color:#f8efff;background:radial-gradient(ellipse at 50% 0%,#25244d 0,#101832 43%,#080d20 82%);font-family:Georgia,"Times New Roman",serif;overflow-x:hidden}
+#sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+/* Иней по краям и снег, который уже немного накопился на подоконнике */
+.frost{position:fixed;inset:0;z-index:2;pointer-events:none;background:
+ radial-gradient(ellipse 25% 13% at 0% 0%,#e7f3ff22,transparent 75%),
+ radial-gradient(ellipse 25% 13% at 100% 0%,#e7f3ff20,transparent 75%),
+ radial-gradient(ellipse 32% 10% at 0% 100%,#dcecff18,transparent 75%),
+ radial-gradient(ellipse 32% 10% at 100% 100%,#dcecff18,transparent 75%)}
+.snow-sill{position:fixed;left:-2%;right:-2%;bottom:-2px;height:clamp(18px,4vh,38px);z-index:2;pointer-events:none;
+ background:linear-gradient(180deg,#f4f8ffdd,#dce9f8ee 48%,#b9cde8cc);
+ clip-path:polygon(0 48%,5% 38%,10% 45%,16% 25%,22% 42%,29% 32%,36% 48%,43% 20%,50% 39%,57% 27%,64% 43%,71% 22%,78% 42%,85% 30%,92% 45%,97% 32%,100% 40%,100% 100%,0 100%);
+ filter:drop-shadow(0 -3px 8px #dceaff55)}
+main{position:relative;z-index:1}
+section{width:min(850px,calc(100% - 34px));margin:auto;padding:68px 0}
+.hero{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-top:38px}
+.kicker{font:11px Arial,sans-serif;letter-spacing:4px;text-transform:uppercase;color:var(--blue)}
+h1{font-size:clamp(48px,10vw,88px);line-height:.98;font-weight:normal;margin:22px 0;color:#ffe2ef;text-shadow:0 0 32px #f47dbb66}
+h2{font-weight:normal;text-align:center;color:#ffd9e9;font-size:clamp(30px,6vw,45px);margin:0 0 22px}
+p{font-size:17px;line-height:1.85;color:#d0cde0}
+.hero p{max-width:560px}
+.heart{font-size:32px;color:#ffb5d4;text-shadow:0 0 20px #ff6da8;animation:pulse 2s infinite}
+@keyframes pulse{50%{transform:scale(1.18);text-shadow:0 0 32px #ff6da8}}
+button{font: bold 14px Arial,sans-serif;border:0;border-radius:999px;padding:15px 23px;background:linear-gradient(120deg,#ff9bc8,#a9a0ff);color:#1a1230;cursor:pointer;box-shadow:0 8px 30px #c66eb044;transition:.25s}
+button:hover{transform:translateY(-2px);filter:brightness(1.08)}
+button.secondary{margin-top:13px;background:#ffffff10;color:#f9eafa;border:1px solid #ffffff30;box-shadow:none}
+.note{font:12px Arial,sans-serif;color:#9fa5c2;margin-top:10px}
+.glass{padding:clamp(24px,5vw,45px);border:1px solid #ffffff20;border-radius:26px;background:#ffffff0b;box-shadow:0 20px 80px #0004;backdrop-filter:blur(12px)}
+.letter-wrap{text-align:center}
+.letter{max-height:0;opacity:0;overflow:hidden;transform:translateY(12px);transition:max-height 1.2s ease,opacity .8s ease,transform .8s ease}
+.letter.open{max-height:1100px;opacity:1;transform:none}
+.continue-wrap{display:none;text-align:center;margin-top:24px}
+.continue-wrap.visible{display:block;animation:fadeUp .7s ease both}
+.gallery-section{display:none}
+.gallery-section.visible{display:block;animation:fadeUp .9s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.letter p{max-width:690px;margin:14px auto}
+.signature{color:#ffd6e8;font-size:20px}
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+.frame{aspect-ratio:4/5;position:relative;border-radius:18px;overflow:hidden;border:1px solid #ffffff25;background:linear-gradient(145deg,#222b50,#492543);box-shadow:0 12px 32px #0003}
+.frame img{width:100%;height:100%;object-fit:cover;display:block}
+.frame .placeholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:15px;color:#e7d8ed;font:13px Arial,sans-serif}
+.frame img:not([src=""])+.placeholder{display:none}
+.gallery-note{text-align:center;font:12px Arial,sans-serif;color:#969bb8;margin-top:13px}
+.final{text-align:center;padding-bottom:95px}
+.final .wish{font-size:clamp(35px,8vw,65px);color:#ffe0ee;text-shadow:0 0 28px #ff8fc466;margin:20px 0}
+footer{text-align:center;font:11px Arial,sans-serif;color:#737d9f;padding:0 20px 30px}
+/* Адаптация для телефонов */
+@media (max-width: 700px) {
+  body { min-width: 0; }
+  section { width: calc(100% - 32px); padding: 48px 0; }
+  .hero { min-height: 100svh; min-height: 100dvh; padding: max(28px, env(safe-area-inset-top)) 0 36px; }
+  .kicker { font-size: 10px; letter-spacing: 2.5px; line-height: 1.6; }
+  h1 { font-size: clamp(42px, 12vw, 66px); line-height: 1.04; margin: 18px 0; }
+  h2 { font-size: clamp(27px, 7.5vw, 36px); line-height: 1.12; margin-bottom: 18px; }
+  p { font-size: 15px; line-height: 1.7; }
+  .hero p { max-width: 440px; padding: 0 4px; }
+  button { max-width: 100%; min-height: 48px; padding: 14px 19px; font-size: 13px; line-height: 1.35; }
+  .hero button { width: min(100%, 340px); }
+  .glass { padding: 25px 18px; border-radius: 22px; }
+  .letter p { margin: 12px auto; }
+  .signature { font-size: 18px; }
+  .gallery { display: flex; gap: 12px; overflow-x: auto; overflow-y: hidden; padding: 2px 2px 12px; margin: 0 -2px; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .gallery::-webkit-scrollbar { display: none; }
+  .frame { flex: 0 0 min(78vw, 330px); aspect-ratio: 4 / 5; scroll-snap-align: center; }
+  .frame:not(:first-child) { display: block; }
+  .gallery-note { line-height: 1.5; }
+  .final { padding-bottom: 65px; }
+  .final .wish { font-size: clamp(34px, 10vw, 52px); line-height: 1.08; }
+  footer { padding-bottom: max(24px, env(safe-area-inset-bottom)); }
+}
+@media (max-width: 380px) {
+  section { width: calc(100% - 26px); padding: 40px 0; }
+  .hero { padding-top: max(22px, env(safe-area-inset-top)); }
+  h1 { font-size: 42px; }
+  .glass { padding: 22px 15px; }
+  .frame { flex-basis: 82vw; }
+}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<div class="frost" aria-hidden="true"></div>
+<div class="snow-sill" aria-hidden="true"></div>
+<canvas id="snow" aria-hidden="true"></canvas>
+<main>
+<section class="hero">
+ <div class="kicker">маленький подарок для тебя</div>
+ <div class="heart">♡</div>
+ <h1>Для самой<br>любимой</h1>
+ <p>Пусть между нами километры, но сегодня я хочу, чтобы ты почувствовала, как близко ты моему сердцу.</p>
+ <button onclick="document.getElementById('surprise').scrollIntoView({behavior:'smooth'})">У меня есть кое-что для тебя ↓</button>
+ <button class="secondary" id="musicBtn">♫ Включить музыку</button>
+ <div class="note">Нажми, чтобы музыка заиграла</div>
+</section>
+
+<section id="surprise">
+ <div class="glass letter-wrap">
+  <div class="kicker">открой, моя сладость</div>
+  <h2>Письмо для тебя</h2>
+  <div id="letter" class="letter">
+   <p>Моя любимая, с Новым годом! ❤️</p>
+   <p>Мне хочется быть с тобой каждую секунду, обнимать тебя очень крепко, смотреть в твои глаза и встретить Новый год вместе. Жаль, что пока мы не можем сделать всё это, находясь рядом друг с другом. Но никакое расстояние на свете не сделает мою любовь к тебе слабее. ❤️
+</p>
+   <p>Мне хочется сделать тебя самой счастливой девочкой на этой планете, дарить тебе как можно больше любви, тепла и радости. Я не хочу видеть твоих слёз и грустных мыслей. Хочу, чтобы в новом году ты как можно чаще улыбалась и чувствовала себя самой любимой. Я верю, что у нас всё будет прекрасно, ведь впереди нас ждёт столько счастливых моментов вместе. ❤️</p>
+   <p>Пусть новый год принесёт тебе много радости, спокойствия, исполнения желаний и поводов улыбаться. Я очень хочу быть рядом, поддерживать тебя и однажды встречать все праздники, просто держа тебя за руку.</p>
+   <p class="signature">Люблю тебя. И очень жду нашей встречи. ❤️</p>
+  </div>
+  <button id="openLetter">Открыть моё письмо ❤️</button>
+  <div class="continue-wrap" id="continueWrap">
+   <p>Когда дочитаешь, нажми сюда — впереди ещё один маленький сюрприз. ❤️</p>
+   <button id="continueBtn">Я прочитала письмо — дальше ❤️</button>
+  </div>
+ </div>
+</section>
+
+<section class="gallery-section" id="gallerySection">
+ <div class="kicker" style="text-align:center">наши воспоминания</div>
+ <h2>Моменты, которые греют</h2>
+ <div class="gallery">
+  <div class="frame"><img src="assets/photo1.jpg" alt="Наше фото"><div class="placeholder">Добавь сюда<br>ваше фото №1</div></div>
+  <div class="frame"><img src="assets/photo2.jpg" alt="Наше фото"><div class="placeholder">Добавь сюда<br>ваше фото №2</div></div>
+  <div class="frame"><img src="assets/photo3.jpg" alt="Наше фото"><div class="placeholder">Добавь сюда<br>ваше фото №3</div></div>
+ </div>
+ <div class="gallery-note">Фотографии можно заменить своими — инструкция в README.</div>
+</section>
+
+<section class="final">
+ <div class="heart">✦</div>
+ <div class="kicker">моё желание на новый год</div>
+ <div class="wish">Однажды — рядом.</div>
+ <p>Чтобы больше не считать километры, а просто быть вместе.</p>
+ <p style="color:#ffd9e9">С Новым годом, моя любимая! ❤️</p>
+</section>
+</main>
+<footer>Сделано с любовью · Только для тебя</footer>
+<audio id="music" src="assets/music.mp3" preload="none" loop></audio>
+<script>
+const c=document.getElementById('sky'),x=c.getContext('2d');let W,H,stars=[];
+function resize(){W=c.width=innerWidth*devicePixelRatio;H=c.height=innerHeight*devicePixelRatio;c.style.width=innerWidth+'px';c.style.height=innerHeight+'px';stars=Array.from({length:Math.min(190,Math.floor(innerWidth/4))},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.3+.3,a:Math.random(),d:Math.random()*.012+.003}))}
+function paint(){x.clearRect(0,0,W,H);for(const s of stars){s.a+=s.d;if(s.a>1||s.a<.12)s.d=-s.d;x.globalAlpha=s.a;x.fillStyle='#dce8ff';x.beginPath();x.arc(s.x,s.y,s.r*devicePixelRatio,0,Math.PI*2);x.fill()}x.globalAlpha=1;requestAnimationFrame(paint)}
+addEventListener('resize',resize);resize();paint();
+// Медленно падающий снег: крупные ближние хлопья и мелкие дальние.
+const sc=document.getElementById('snow'),sx=sc.getContext('2d');let SW,SH,flakes=[];
+function snowResize(){const d=Math.min(devicePixelRatio||1,2);SW=innerWidth;SH=innerHeight;sc.width=SW*d;sc.height=SH*d;sc.style.width=SW+'px';sc.style.height=SH+'px';sx.setTransform(d,0,0,d,0,0);const count=Math.min(220,Math.max(105,Math.floor(SW/3.2)));flakes=Array.from({length:count},()=>({x:Math.random()*SW,y:Math.random()*SH,r:Math.random()*2.7+.9,v:Math.random()*1.15+.55,drift:Math.random()*.7-.35,phase:Math.random()*Math.PI*2,alpha:Math.random()*.42+.48}));}
+function snowPaint(t){sx.clearRect(0,0,SW,SH);for(const f of flakes){f.y+=f.v;f.x+=f.drift+Math.sin(t*.0005+f.phase)*.28;if(f.y>SH+9){f.y=-9;f.x=Math.random()*SW}if(f.x>SW+8)f.x=-8;if(f.x<-8)f.x=SW+8;sx.globalAlpha=f.alpha;sx.strokeStyle='#f4f8ff';sx.lineWidth=Math.max(.8,f.r*.55);sx.beginPath();sx.moveTo(f.x,f.y);sx.lineTo(f.x-f.drift*1.5,f.y-f.v*2.8);sx.stroke();sx.fillStyle='#ffffff';sx.beginPath();sx.arc(f.x,f.y,f.r,0,Math.PI*2);sx.fill()}sx.globalAlpha=1;requestAnimationFrame(snowPaint)}
+addEventListener('resize',snowResize);snowResize();requestAnimationFrame(snowPaint);
+const letter=document.getElementById('letter'),open=document.getElementById('openLetter');
+const continueWrap=document.getElementById('continueWrap');
+const gallerySection=document.getElementById('gallerySection');
+open.addEventListener('click',()=>{
+  const isOpen=letter.classList.toggle('open');
+  open.textContent=isOpen?'Спрятать письмо':'Открыть моё письмо ❤️';
+  if(isOpen){continueWrap.classList.add('visible');}
+  else{continueWrap.classList.remove('visible');}
+});
+document.getElementById('continueBtn').addEventListener('click',()=>{
+  gallerySection.classList.add('visible');
+  gallerySection.scrollIntoView({behavior:'smooth',block:'start'});
+});
+const audio=document.getElementById('music'),mb=document.getElementById('musicBtn');
+let musicFadeTimer=null;
+mb.addEventListener('click',async()=>{try{if(audio.paused){if(musicFadeTimer)clearInterval(musicFadeTimer);audio.volume=0.06;await audio.play();mb.textContent='Ⅱ Поставить музыку на паузу';let step=0;musicFadeTimer=setInterval(()=>{step++;audio.volume=Math.min(0.18,0.06+(0.12*step/50));if(step>=50){clearInterval(musicFadeTimer);musicFadeTimer=null}},100)}else{audio.pause();if(musicFadeTimer){clearInterval(musicFadeTimer);musicFadeTimer=null}mb.textContent='♫ Включить музыку'}}catch(e){alert('Добавь свой файл assets/music.mp3, затем нажми ещё раз.')}});
+</script>
+</body>
+</html>

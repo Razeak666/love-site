@@ -114,17 +114,22 @@ footer{text-align:center;font:11px Arial,sans-serif;color:#737d9f;padding:0 20px
 #finaleOverlay{position:fixed;inset:0;z-index:100;background:rgba(4,5,18,0);opacity:0;pointer-events:none;display:flex;align-items:center;justify-content:center;overflow:hidden;transition:opacity .9s ease,background 2.8s ease;}
 #finaleOverlay.counting{opacity:1;background:rgba(5,6,20,.28);backdrop-filter:blur(2px);}
 #finaleOverlay.active{opacity:1;background:#02030a;backdrop-filter:none;}
-#finaleCountdown{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:12px;color:#fff0f6;text-align:center;padding:26px 32px;opacity:0;transform:translateY(12px) scale(.97);transition:opacity .5s ease,transform .5s ease;}
-#finaleOverlay.counting #finaleCountdown{opacity:1;transform:translateY(0) scale(1);}
+#finaleCountdown{position:absolute;left:50%;top:50%;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;color:#fff0f6;text-align:center;padding:26px 16px;opacity:0;transform:translate(-50%,-50%) scale(.97);transition:opacity .5s ease,transform .5s ease;}
+#finaleOverlay.counting #finaleCountdown{opacity:1;transform:translate(-50%,-50%) scale(1);}
 #finaleCountdown .count-label{font:clamp(14px,3.4vw,19px) Georgia,serif;letter-spacing:2px;text-shadow:0 0 22px #ff9bc8;}
 #finaleCountdown .count-number{font:clamp(58px,15vw,104px)/.95 Georgia,serif;font-weight:400;color:#fff;text-shadow:0 0 18px #ff9bc8,0 0 55px #d98aff88;}
-#fireworksCanvas{position:absolute;z-index:1;inset:0;width:100%;height:100%;display:block;}
+#fireworksCanvas{position:absolute;z-index:1;inset:0;width:100%;height:100%;display:block;transition:opacity 2.2s ease;}
+#finaleEnd{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:28px;text-align:center;opacity:0;transform:translateY(18px) scale(.94);transition:opacity 1.8s ease,transform 1.8s cubic-bezier(.2,.8,.2,1);pointer-events:none;}
+#finaleEnd.visible{opacity:1;transform:translateY(0) scale(1);}
+#finaleEnd .end-message{font:clamp(25px,6vw,38px) Georgia,serif;line-height:1.25;color:#f5eaff;text-shadow:0 0 16px #b56aff,0 0 38px #8b35ff88;max-width:340px;}
+#finaleEnd .big-purple-heart{font:clamp(112px,34vw,190px)/.9 Georgia,serif;color:#b66bff;text-shadow:0 0 12px #e3baff,0 0 32px #b45cff,0 0 75px #8c32ff,0 0 120px #7c2cff88;animation:purpleHeartBeat 1.8s ease-in-out infinite;transform-origin:center;}
+@keyframes purpleHeartBeat{0%,100%{transform:scale(1)}14%{transform:scale(1.12)}28%{transform:scale(1)}42%{transform:scale(1.07)}56%{transform:scale(1)}}
 body.finale-transition main,body.finale-transition footer,body.finale-transition #sky,body.finale-transition #snow{opacity:0!important;transition:opacity 2.8s ease!important;}
 @media(prefers-reduced-motion:reduce){#finaleOverlay{transition-duration:1s}body.finale-transition main,body.finale-transition footer{transition-duration:1s!important}}
 </style>
 </head>
 <body>
-<div id="finaleOverlay" aria-hidden="true"><div id="finaleCountdown"></div><canvas id="fireworksCanvas"></canvas></div>
+<div id="finaleOverlay" aria-hidden="true"><div id="finaleCountdown"></div><canvas id="fireworksCanvas"></canvas><div id="finaleEnd"><div class="end-message">Спасибо, что ты у меня есть</div><div class="big-purple-heart">♥</div></div></div>
 <canvas id="sky"></canvas>
 <canvas id="snow" aria-hidden="true"></canvas>
 <main>
@@ -354,7 +359,7 @@ function startFinaleSequence(){
 }
 function launchFireworks(){
  const canvas=document.getElementById('fireworksCanvas'),ctx=canvas.getContext('2d');
- const dpr=Math.min(window.devicePixelRatio||1,1.7);let w=0,h=0,particles=[],rockets=[],lastLaunch=0,frameId;
+ const dpr=Math.min(window.devicePixelRatio||1,1.7);let w=0,h=0,particles=[],rockets=[],lastLaunch=0,frameId,stopLaunching=false;
  const palettes=[['#ffd88a','#fff2c2','#ffad70'],['#ff8fb8','#ffd1e2','#fff4fa'],['#9fdcff','#e1f5ff','#ffffff'],['#c4a2ff','#f0d9ff','#fff2ff'],['#f7c96b','#fff0b0','#ffdf83']];
  function resize(){w=innerWidth;h=innerHeight;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0)}
  function launchRocket(){playFireworkLaunch();const x=w*(.13+Math.random()*.74),targetY=h*(.17+Math.random()*.36);rockets.push({x,y:h+8,vx:(Math.random()-.5)*1.1,vy:-(7.2+Math.random()*2.4),targetY,trail:[],palette:palettes[Math.floor(Math.random()*palettes.length)]})}
@@ -372,7 +377,7 @@ function launchFireworks(){
  function frame(t){
   frameId=requestAnimationFrame(frame);
   ctx.globalCompositeOperation='source-over';ctx.fillStyle='rgba(2,3,10,.22)';ctx.fillRect(0,0,w,h);
-  if(t-lastLaunch>(isSmallScreen?1250:950)){launchRocket();lastLaunch=t}
+  if(!stopLaunching && t-lastLaunch>(isSmallScreen?1250:950)){launchRocket();lastLaunch=t}
   for(let i=rockets.length-1;i>=0;i--){const r=rockets[i];r.trail.push({x:r.x,y:r.y});if(r.trail.length>9)r.trail.shift();r.x+=r.vx;r.y+=r.vy;r.vy+=.055;
    ctx.beginPath();for(let j=0;j<r.trail.length;j++){const q=r.trail[j];if(j===0)ctx.moveTo(q.x,q.y);else ctx.lineTo(q.x,q.y)}ctx.strokeStyle='rgba(255,225,190,.55)';ctx.lineWidth=2;ctx.stroke();ctx.beginPath();ctx.arc(r.x,r.y,2,0,Math.PI*2);ctx.fillStyle='#fff5d9';ctx.fill();
    if(r.y<=r.targetY||r.vy>=-1){explode(r.x,r.y,r.palette);rockets.splice(i,1)}
@@ -386,6 +391,25 @@ function launchFireworks(){
   ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
  }
  resize();window.addEventListener('resize',resize,{passive:true});ctx.fillStyle='#02030a';ctx.fillRect(0,0,w,h);frame(0);
+ // Через 6 секунд новые ракеты перестают запускаться, но оставшиеся искры
+ // продолжают затухать. Признание появляется сразу, поверх постепенно исчезающего салюта.
+ setTimeout(()=>{
+  stopLaunching=true;
+  canvas.style.opacity='0';
+  const end=document.getElementById('finaleEnd');
+  end.classList.add('visible');
+  if(fireworksSound){
+   const sound=fireworksSound, startVolume=sound.volume, started=performance.now();
+   const fadeSound=()=>{
+    const progress=Math.min(1,(performance.now()-started)/2200);
+    sound.volume=Math.max(0,startVolume*(1-progress));
+    if(progress<1)requestAnimationFrame(fadeSound);
+    else{sound.pause();sound.currentTime=0;sound.volume=startVolume;}
+   };
+   requestAnimationFrame(fadeSound);
+  }
+  setTimeout(()=>cancelAnimationFrame(frameId),2400);
+ },6000);
 }
 
 const audio=document.getElementById('music'),mb=document.getElementById('musicBtn');

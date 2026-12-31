@@ -109,9 +109,22 @@ footer{text-align:center;font:11px Arial,sans-serif;color:#737d9f;padding:0 20px
   .glass { padding: 22px 15px; }
   .frame { flex-basis: 100%; }
 }
+
+/* Финал: нежный отсчёт, полное затемнение и кинематографичный фейерверк */
+#finaleOverlay{position:fixed;inset:0;z-index:100;background:rgba(4,5,18,0);opacity:0;pointer-events:none;display:flex;align-items:center;justify-content:center;overflow:hidden;transition:opacity .9s ease,background 2.8s ease;}
+#finaleOverlay.counting{opacity:1;background:rgba(5,6,20,.28);backdrop-filter:blur(2px);}
+#finaleOverlay.active{opacity:1;background:#02030a;backdrop-filter:none;}
+#finaleCountdown{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:12px;color:#fff0f6;text-align:center;padding:26px 32px;opacity:0;transform:translateY(12px) scale(.97);transition:opacity .5s ease,transform .5s ease;}
+#finaleOverlay.counting #finaleCountdown{opacity:1;transform:translateY(0) scale(1);}
+#finaleCountdown .count-label{font:clamp(14px,3.4vw,19px) Georgia,serif;letter-spacing:2px;text-shadow:0 0 22px #ff9bc8;}
+#finaleCountdown .count-number{font:clamp(58px,15vw,104px)/.95 Georgia,serif;font-weight:400;color:#fff;text-shadow:0 0 18px #ff9bc8,0 0 55px #d98aff88;}
+#fireworksCanvas{position:absolute;z-index:1;inset:0;width:100%;height:100%;display:block;}
+body.finale-transition main,body.finale-transition footer,body.finale-transition #sky,body.finale-transition #snow{opacity:0!important;transition:opacity 2.8s ease!important;}
+@media(prefers-reduced-motion:reduce){#finaleOverlay{transition-duration:1s}body.finale-transition main,body.finale-transition footer{transition-duration:1s!important}}
 </style>
 </head>
 <body>
+<div id="finaleOverlay" aria-hidden="true"><div id="finaleCountdown"></div><canvas id="fireworksCanvas"></canvas></div>
 <canvas id="sky"></canvas>
 <canvas id="snow" aria-hidden="true"></canvas>
 <main>
@@ -193,6 +206,7 @@ footer{text-align:center;font:11px Arial,sans-serif;color:#737d9f;padding:0 20px
 </main>
 <footer>Сделано с любовью · Только для тебя</footer>
 <audio id="music" src="assets/music.mp3" preload="none" loop></audio>
+<audio id="fireworksSound" src="assets/fireworks.mp3" preload="auto" loop></audio>
 <script>
 // Animations légères : moins d'éléments sur mobile, résolution réduite et 30 FPS.
 const isSmallScreen = matchMedia('(max-width: 700px)').matches;
@@ -307,7 +321,73 @@ const quizSection=document.getElementById('quizSection'),quizQuestion=document.g
 document.getElementById('startQuiz').addEventListener('click',()=>{quizSection.classList.add('visible');quizSection.scrollIntoView({behavior:'smooth',block:'start'});renderQuestion()});
 function renderQuestion(){const item=quizQuestions[quizIndex];quizAnswered=false;document.getElementById('quizProgress').textContent=`Вопрос ${quizIndex+1} из ${quizQuestions.length}`;quizQuestion.textContent=item.q;quizFeedback.textContent='';quizNext.classList.remove('visible');quizNext.textContent=quizIndex===quizQuestions.length-1?'Узнать результат ❤️':'Следующий вопрос ❤️';quizOptions.innerHTML='';item.a.forEach((answer,i)=>{const b=document.createElement('button');b.className='quiz-option';b.textContent=answer;b.addEventListener('click',()=>chooseAnswer(i));quizOptions.appendChild(b)})}
 function chooseAnswer(i){if(quizAnswered)return;quizAnswered=true;const item=quizQuestions[quizIndex];const correctAnswers=Array.isArray(item.correct)?item.correct:[item.correct];const isCorrect=correctAnswers.includes(i);const buttons=[...quizOptions.querySelectorAll('button')];buttons.forEach((b,n)=>{b.disabled=true;if(correctAnswers.includes(n))b.classList.add('correct');else if(n===i)b.classList.add('wrong')});if(isCorrect){quizScore++;quizFeedback.textContent='Правильно! '+item.good}else{quizFeedback.textContent='Не совсем. '+item.bad}quizNext.classList.add('visible')}
-quizNext.addEventListener('click',()=>{if(!quizAnswered)return;if(quizIndex<quizQuestions.length-1){quizIndex++;renderQuestion()}else{document.getElementById('quizPlay').style.display='none';document.getElementById('quizResult').classList.add('visible');document.getElementById('quizScore').textContent=`${quizScore} из ${quizQuestions.length} ❤️`}});
+quizNext.addEventListener('click',()=>{if(!quizAnswered)return;if(quizIndex<quizQuestions.length-1){quizIndex++;renderQuestion()}else{document.getElementById('quizPlay').style.display='none';document.getElementById('quizResult').classList.add('visible');document.getElementById('quizScore').textContent=`${quizScore} из ${quizQuestions.length} ❤️`;startFinaleSequence()}});
+
+// Реалистичная звуковая дорожка салюта (отдельный файл assets/fireworks.mp3).
+const fireworksSound=document.getElementById('fireworksSound');
+function playFireworkLaunch(){}
+function playFireworkBurst(){}
+// Через 12 секунд после результата всё растворяется в ночи, а затем начинается салют.
+let finaleStarted=false;
+function startFinaleSequence(){
+ if(finaleStarted)return;finaleStarted=true;
+ // Запускаем дорожку сразу после нажатия последнего ответа: первые 15 секунд — тишина,
+ // поэтому салют начнётся синхронно с появлением фейерверков и не нарушит autoplay в Telegram.
+ if(fireworksSound){fireworksSound.volume=0.34;fireworksSound.currentTime=0;fireworksSound.play().catch(()=>{});}
+ const overlay=document.getElementById('finaleOverlay');
+ const countdown=document.getElementById('finaleCountdown');
+ overlay.classList.add('counting');
+ let left=12;
+ const paintCount=()=>{countdown.innerHTML=`<span class="count-label">ЗАГАДАЙ ЖЕЛАНИЕ</span><span class="count-number">${left}</span>`};
+ paintCount();
+ const tick=setInterval(()=>{
+  left--;
+  if(left>0){paintCount();}
+  else{
+   clearInterval(tick);
+   document.body.classList.add('finale-transition');
+   overlay.classList.remove('counting');
+   overlay.classList.add('active');
+   setTimeout(()=>{countdown.remove();launchFireworks();},2850);
+  }
+ },1000);
+}
+function launchFireworks(){
+ const canvas=document.getElementById('fireworksCanvas'),ctx=canvas.getContext('2d');
+ const dpr=Math.min(window.devicePixelRatio||1,1.7);let w=0,h=0,particles=[],rockets=[],lastLaunch=0,frameId;
+ const palettes=[['#ffd88a','#fff2c2','#ffad70'],['#ff8fb8','#ffd1e2','#fff4fa'],['#9fdcff','#e1f5ff','#ffffff'],['#c4a2ff','#f0d9ff','#fff2ff'],['#f7c96b','#fff0b0','#ffdf83']];
+ function resize(){w=innerWidth;h=innerHeight;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0)}
+ function launchRocket(){playFireworkLaunch();const x=w*(.13+Math.random()*.74),targetY=h*(.17+Math.random()*.36);rockets.push({x,y:h+8,vx:(Math.random()-.5)*1.1,vy:-(7.2+Math.random()*2.4),targetY,trail:[],palette:palettes[Math.floor(Math.random()*palettes.length)]})}
+ function explode(x,y,palette){
+  playFireworkBurst();
+  const count=(isSmallScreen?54:94)+Math.floor(Math.random()*(isSmallScreen?14:34));
+  const offset=Math.random()*Math.PI*2;
+  for(let i=0;i<count;i++){
+   const a=offset+Math.PI*2*i/count, speed=1.15+Math.pow(Math.random(),.55)*(isSmallScreen?3.1:4.4);
+   particles.push({x,y,px:x,py:y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,life:75+Math.random()*48,max:123,size:.8+Math.random()*1.6,color:palette[Math.floor(Math.random()*palette.length)],twinkle:Math.random()>.58});
+  }
+  // Небольшие искры вокруг основного раскрытия создают эффект мерцающего шлейфа.
+  for(let i=0;i<(isSmallScreen?12:22);i++){const a=Math.random()*Math.PI*2,sp=1+Math.random()*2.2;particles.push({x,y,px:x,py:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:35+Math.random()*35,max:70,size:.6+Math.random(),color:'#fff4d6',twinkle:true})}
+ }
+ function frame(t){
+  frameId=requestAnimationFrame(frame);
+  ctx.globalCompositeOperation='source-over';ctx.fillStyle='rgba(2,3,10,.22)';ctx.fillRect(0,0,w,h);
+  if(t-lastLaunch>(isSmallScreen?1250:950)){launchRocket();lastLaunch=t}
+  for(let i=rockets.length-1;i>=0;i--){const r=rockets[i];r.trail.push({x:r.x,y:r.y});if(r.trail.length>9)r.trail.shift();r.x+=r.vx;r.y+=r.vy;r.vy+=.055;
+   ctx.beginPath();for(let j=0;j<r.trail.length;j++){const q=r.trail[j];if(j===0)ctx.moveTo(q.x,q.y);else ctx.lineTo(q.x,q.y)}ctx.strokeStyle='rgba(255,225,190,.55)';ctx.lineWidth=2;ctx.stroke();ctx.beginPath();ctx.arc(r.x,r.y,2,0,Math.PI*2);ctx.fillStyle='#fff5d9';ctx.fill();
+   if(r.y<=r.targetY||r.vy>=-1){explode(r.x,r.y,r.palette);rockets.splice(i,1)}
+  }
+  ctx.globalCompositeOperation='lighter';
+  for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.px=p.x;p.py=p.y;p.x+=p.vx;p.y+=p.vy;p.vy+=.038;p.vx*=.986;p.vy*=.986;p.life--;
+   const fade=Math.max(0,p.life/p.max),flicker=p.twinkle?(Math.random()*.35+.65):1;
+   ctx.globalAlpha=fade*flicker;ctx.strokeStyle=p.color;ctx.lineWidth=p.size;ctx.beginPath();ctx.moveTo(p.px,p.py);ctx.lineTo(p.x,p.y);ctx.stroke();
+   if(p.life<=0)particles.splice(i,1);
+  }
+  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+ }
+ resize();window.addEventListener('resize',resize,{passive:true});ctx.fillStyle='#02030a';ctx.fillRect(0,0,w,h);frame(0);
+}
+
 const audio=document.getElementById('music'),mb=document.getElementById('musicBtn');
 let musicFadeTimer=null;
 mb.addEventListener('click',async()=>{try{if(audio.paused){if(musicFadeTimer)clearInterval(musicFadeTimer);audio.volume=0.06;await audio.play();mb.textContent='Ⅱ Поставить музыку на паузу';let step=0;musicFadeTimer=setInterval(()=>{step++;audio.volume=Math.min(0.18,0.06+(0.12*step/50));if(step>=50){clearInterval(musicFadeTimer);musicFadeTimer=null}},100)}else{audio.pause();if(musicFadeTimer){clearInterval(musicFadeTimer);musicFadeTimer=null}mb.textContent='♫ Включить музыку'}}catch(e){alert('Добавь свой файл assets/music.mp3, затем нажми ещё раз.')}});
